@@ -673,4 +673,18 @@ class WeatherCard extends LitElement {
     `;
   }
 }
-customElements.define("weather-card", WeatherCard);
+const VERSION = "1.3.0";
+if (customElements.get("weather-card")) {
+  console.warn(
+    "weather-card: an element named 'weather-card' is already registered by another resource (probably an old copy). Remove duplicate weather-card resources so v" +
+      VERSION +
+      " can load."
+  );
+} else {
+  customElements.define("weather-card", WeatherCard);
+  console.info(
+    "%c WEATHER-CARD %c v" + VERSION + " ",
+    "color:white;background:#03a9f4;font-weight:bold",
+    "color:#03a9f4;background:white;font-weight:bold"
+  );
+}

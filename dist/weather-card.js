@@ -237,7 +237,7 @@ var L=globalThis,z=L.ShadowRoot&&(L.ShadyCSS===void 0||L.ShadyCSS.nativeShadow)&
         text-indent: -9999px;
         overflow: hidden;
       }
-    `}},$t="1.3.0";customElements.get("weather-card")?console.warn("weather-card: an element named 'weather-card' is already registered by another resource (probably an old copy). Remove duplicate weather-card resources so v"+$t+" can load."):(customElements.define("weather-card",Q),console.info("%c WEATHER-CARD %c v"+$t+" ","color:white;background:#03a9f4;font-weight:bold","color:#03a9f4;background:white;font-weight:bold"));
+    `}},$t="1.6.1";customElements.get("weather-card")?console.warn("weather-card: an element named 'weather-card' is already registered by another resource (probably an old copy). Remove duplicate weather-card resources so v"+$t+" can load."):(customElements.define("weather-card",Q),console.info("%c WEATHER-CARD %c v"+$t+" ","color:white;background:#03a9f4;font-weight:bold","color:#03a9f4;background:white;font-weight:bold"));
 /*! Bundled license information:
 
 @lit/reactive-element/css-tag.js:

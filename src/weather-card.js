@@ -687,7 +687,7 @@ class WeatherCard extends LitElement {
     `;
   }
 }
-const VERSION = "1.3.0";
+const VERSION = "1.6.1";
 if (customElements.get("weather-card")) {
   console.warn(
     "weather-card: an element named 'weather-card' is already registered by another resource (probably an old copy). Remove duplicate weather-card resources so v" +

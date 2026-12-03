@@ -1,0 +1,15 @@
+{
+  "name": "weather-card",
+  "version": "1.3.0",
+  "private": true,
+  "description": "Lovelace animated weather card",
+  "type": "module",
+  "scripts": {
+    "build": "esbuild src/weather-card.js --bundle --minify --format=esm --target=es2020 --outfile=dist/weather-card.js",
+    "serve": "node test/serve.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0",
+    "lit": "^3.2.0"
+  }
+}

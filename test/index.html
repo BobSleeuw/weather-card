@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8" />
+<title>weather-card harness</title>
+<style>
+  body { background:#111; color:#eee; font-family: Roboto, sans-serif; font-size:14px; padding:16px; display:grid; grid-template-columns: repeat(auto-fill, minmax(420px, 1fr)); gap:16px; }
+  ha-card { display:block; background:#1c1c1c; border-radius:12px; border:1px solid #333; }
+  ha-icon { display:inline-block; width:22px; height:22px; }
+  h3 { grid-column:1/-1; margin:8px 0 0; font-weight:400; color:#aaa; }
+  :root { --primary-text-color:#e1e1e1; --secondary-text-color:#9b9b9b; --divider-color:#444; --warning-color:#b36b00; }
+</style>
+</head>
+<body>
+<script type="module">
+  // Minimal stand-ins for HA elements
+  customElements.define("ha-card", class extends HTMLElement {});
+  customElements.define("ha-icon", class extends HTMLElement {
+    static get observedAttributes(){return ["icon"]}
+    attributeChangedCallback(){ this.textContent = "◆"; this.style.fontSize="12px"; }
+  });
+
+  const iso = (d) => new Date(Date.now() + d*3600e3).toISOString();
+  const days = (n) => Array.from({length:n},(_,i)=>({datetime:iso(24*(i+1)),condition:["rainy","sunny","partlycloudy","cloudy","pouring","snowy"][i%6],temperature:8+i,templow:2+i,precipitation:i*1.3,precipitation_probability:20*i%100}));
+
+  const sun = { state:"above_horizon", attributes:{ next_rising: iso(10), next_setting: iso(6) } };
+  const base = { state:"rainy", attributes:{ temperature:8, temperature_unit:"°C", humidity:99, pressure:1034.2, pressure_unit:"hPa", wind_speed:11.5, wind_speed_unit:"km/h", wind_bearing:90, visibility:null, supported_features:3 }};
+
+  function makeHass(states, forecasts, opts={}) {
+    return {
+      language:"en", locale:{language:"en", time_format:"24"},
+      config:{unit_system:{length:"km", temperature:"°C"}},
+      states: { "sun.sun": sun, ...states },
+      connection: { subscribeMessage: (cb, msg) => {
+        if (opts.failSubscribe) return Promise.reject(new Error("not supported"));
+        window.__subs = (window.__subs||[]).concat(msg);
+        setTimeout(()=>cb({type:msg.forecast_type, forecast: forecasts[msg.forecast_type] || []}),10);
+        return Promise.resolve(()=>{ window.__unsubs=(window.__unsubs||0)+1; });
+      }},
+    };
+  }
+
+  function add(title, config, states, forecasts, opts) {
+    const h = document.createElement("h3"); h.textContent = title; document.body.append(h);
+    const card = document.createElement("weather-card");
+    document.body.append(card);
+    window.cards = window.cards || {}; window.cards[title] = card;
+    card.setConfig(config);
+    card.hass = makeHass(states, forecasts, opts);
+  }
+
+  await import("../dist/weather-card.js");
+
+  const F = { daily: days(5), hourly: days(5).map((d,i)=>({...d,datetime:iso(i+1)})) };
+  add("1. default (daily forecast, name set)", {entity:"weather.home", name:"Forecast"}, {"weather.home":base}, F);
+  add("2. legacy hourly_forecast:true", {entity:"weather.home", hourly_forecast:true}, {"weather.home":base}, F);
+  add("3. entity only supports hourly, asks daily", {entity:"weather.h"}, {"weather.h":{...base, attributes:{...base.attributes, supported_features:2}}}, F);
+  add("4. hourly hour without condition + missing data", {entity:"weather.m", forecast_type:"hourly"}, {"weather.m":{state:"unknown",attributes:{temperature:21, supported_features:2}}}, {hourly:[{datetime:iso(1),temperature:20},{datetime:iso(2),temperature:19,condition:null}]});
+  add("5. subscription rejected, no attribute forecast", {entity:"weather.home"}, {"weather.home":base}, F, {failSubscribe:true});
+  add("6. imperial, string bearing, exceptional", {entity:"weather.us", name:"A very long location name that overflows"}, {"weather.us":{state:"exceptional",attributes:{temperature:72.4,temperature_unit:"°F",wind_speed:8,wind_speed_unit:"mph",wind_bearing:"NNE",pressure:30.1,pressure_unit:"inHg",humidity:40,visibility:10,visibility_unit:"mi",supported_features:1}}}, F);
+  add("7. missing entity", {entity:"weather.nope"}, {}, F);
+  add("8. details only", {entity:"weather.home", current:false, forecast:false}, {"weather.home":base}, F);
+  document.body.dataset.ready = "1";
+</script>
+</body>
+</html>

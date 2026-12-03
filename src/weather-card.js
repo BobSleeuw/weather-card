@@ -316,7 +316,7 @@ class WeatherCard extends LitElement {
           style="background: none, url('${icon}') no-repeat; background-size: contain;"
           >${stateObj.state}</span
         >
-        <span class="title">${this._config.name || ""}</span>
+        <span class="title">${this._config.name || this._conditionLabel(stateObj)}</span>
         ${isNil(temp)
           ? ""
           : html`<span class="temp-wrap">
@@ -326,6 +326,20 @@ class WeatherCard extends LitElement {
             </span>`}
       </div>
     `;
+  }
+
+  /** Localised condition text ("Partly cloudy"), used when no `name` is set. */
+  _conditionLabel(stateObj) {
+    const state = String(stateObj.state);
+    if (typeof this.hass.formatEntityState === "function") {
+      const text = this.hass.formatEntityState(stateObj);
+      if (text) return text;
+    }
+    const key = `component.weather.entity_component._.state.${state}`;
+    const localized = this.hass.localize && this.hass.localize(key);
+    if (localized) return localized;
+    const text = state.replace(/[-_]/g, " ");
+    return text.charAt(0).toUpperCase() + text.slice(1);
   }
 
   renderDetails(stateObj, lang) {

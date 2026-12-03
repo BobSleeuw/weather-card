@@ -1,3 +1,7 @@
+## 1.3.1
+
+- Title defaults to the localised current condition when `name` is not set
+
 ## 1.3.0
 
 - Bundle Lit instead of borrowing it from Home Assistant internals (fixes the card failing to load)

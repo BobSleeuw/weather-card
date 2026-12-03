@@ -52,8 +52,8 @@
   await import("../dist/weather-card.js");
 
   const F = { daily: days(5), hourly: days(5).map((d,i)=>({...d,datetime:iso(i+1)})) };
-  add("1. default (daily forecast, name set)", {entity:"weather.home", name:"Forecast"}, {"weather.home":base}, F);
-  add("2. legacy hourly_forecast:true", {entity:"weather.home", hourly_forecast:true}, {"weather.home":base}, F);
+  add("1. name set (overrides condition)", {entity:"weather.home", name:"Forecast"}, {"weather.home":base}, F);
+  add("2. no name: shows condition; legacy hourly_forecast:true", {entity:"weather.home", hourly_forecast:true}, {"weather.home":base}, F);
   add("3. entity only supports hourly, asks daily", {entity:"weather.h"}, {"weather.h":{...base, attributes:{...base.attributes, supported_features:2}}}, F);
   add("4. hourly hour without condition + missing data", {entity:"weather.m", forecast_type:"hourly"}, {"weather.m":{state:"unknown",attributes:{temperature:21, supported_features:2}}}, {hourly:[{datetime:iso(1),temperature:20},{datetime:iso(2),temperature:19,condition:null}]});
   add("5. subscription rejected, no attribute forecast", {entity:"weather.home"}, {"weather.home":base}, F, {failSubscribe:true});

@@ -40,7 +40,7 @@ name: Optional name
 | Option                | Default | Description                                                              |
 | --------------------- | ------- | ------------------------------------------------------------------------ |
 | `entity`              |         | **Required.** A `weather.*` entity                                       |
-| `name`                |         | Title shown next to the icon                                             |
+| `name`                |         | Title next to the icon. Defaults to the current condition (e.g. "Cloudy") |
 | `current`             | `true`  | Show icon, name and temperature                                          |
 | `details`             | `true`  | Show humidity, wind, pressure, visibility and sun times                  |
 | `forecast`            | `true`  | Show the forecast row                                                    |
